@@ -40,7 +40,8 @@ summary{padding:13px 14px;font:700 19px "Barlow Condensed",sans-serif;cursor:poi
 summary::-webkit-details-marker{display:none}summary span{color:var(--ac);font:600 14px Barlow,sans-serif}
 .it{flex-wrap:wrap;display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 .it div:first-child{flex:1;min-width:0}.it b{font-weight:600;display:block}.it small{color:var(--mut)}
-.dur{width:100%;display:flex;gap:6px;padding-top:2px}.dur button{flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#111;font:600 14px Barlow,sans-serif}.dur button.on{background:#111;color:#fff;border-color:#111}
+.dur{width:100%;display:flex;gap:6px;padding-top:2px}.dur button{flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#111;font:600 14px Barlow,sans-serif}.ext span{flex:2;text-align:center;font-weight:700;align-self:center}
+.dur button.on{background:#111;color:#fff;border-color:#111}
 .st{display:flex;align-items:center;gap:6px}
 .st button{width:38px;height:38px;border-radius:50%;border:1.5px solid #ccc;background:#fff;color:#111;font-size:22px;line-height:1}
 .st button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -73,7 +74,10 @@ main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env
  <div class="card"><h2><span class="n">1</span>Data penyewa</h2>
   <label>Nama</label><input id="nama" placeholder="Nama penyewa" autocomplete="off">
   <label>Nomor WhatsApp</label><input id="wa" type="tel" inputmode="tel" placeholder="0812xxxxxxx">
-  <label>Identitas yang dipakai</label><input id="ident" placeholder="KTP / SIM / Kartu pelajar">
+  <label>Identitas yang dipakai</label>
+  <div class="chips" id="idc"><button data-v="KTP">KTP</button><button data-v="SIM">SIM</button><button data-v="Kartu Pelajar">Kartu Pelajar</button><button data-v="*">Lainnya</button></div>
+  <input id="idm" class="h" placeholder="Ketik identitas lain, mis. Paspor" style="margin-top:8px">
+  <input id="ident" type="hidden">
   <label>Tanggal ambil</label><input id="tgl" type="date">
   <input id="hari" type="hidden" value="3">
   <small id="kmb" style="color:#ff6a00;font-weight:600;display:block;margin-top:8px"></small>
@@ -142,18 +146,19 @@ function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}ca
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 cfg=Object.assign(cfg,ld("mg_cfg",{}));hist=ld("mg_hist",[]);ctr=ld("mg_ctr",0);
 const days=()=>Math.max(1,parseInt($("#hari").value)||1);
-const dd={};const idays=k=>dd[k]||days();const unit=(i,k)=>i[2]=="d"?i[1]*1000*idays(k):i[1]*1000;
-function lines(){const o=[];D.forEach((c,ci)=>c[1].forEach((i,ii)=>{const k=ci+"-"+ii,n=q[k]||0;if(n)o.push({n:i[0],q:n,d:i[2]=="d"?idays(k):0,u:unit(i,k),s:unit(i,k)*n,t:i[2]})}));return o}
+const dd={};const idays=k=>dd[k]||days();const dayOf=(i,k)=>i[2]=="d"?idays(k):(dd[k]||3);
+const unit=(i,k)=>{const n=dayOf(i,k);return i[2]=="d"?i[1]*1000*n:i[2]=="s"?i[1]*1000:i[1]*1000+Math.max(0,n-3)*(i[2]=="t"?25000:Math.round(i[1]/3)*1000)};
+function lines(){const o=[];D.forEach((c,ci)=>c[1].forEach((i,ii)=>{const k=ci+"-"+ii,n=q[k]||0;if(n)o.push({n:i[0],q:n,d:i[2]=="s"?0:dayOf(i,k),r:i[2]=="d"?i[1]*1000:i[2]=="t"?25000:i[2]=="f"?Math.round(i[1]/3)*1000:0,u:unit(i,k),s:unit(i,k)*n,t:i[2]})}));return o}
 function calc(){const L=lines(),sub=L.reduce((a,b)=>a+b.s,0),ong=+$("#ongkir").value||0,dp=+$("#dp").value||0;return{L,sub,ong,dp,tot:sub+ong,sisa:sub+ong-dp}}
 function draw(){
  const qs=($("#cari").value||"").toLowerCase().trim();$("#cats").innerHTML=D.map((c,ci)=>{if(qs&&!c[1].some(i=>i[0].toLowerCase().includes(qs)))return"";const cnt=c[1].reduce((a,_,ii)=>a+(q[ci+"-"+ii]||0),0);
  return `<details ${cnt||qs?"open":""}><summary>${c[0]}<span>${cnt?cnt+" dipilih":""}</span></summary>`+c[1].map((i,ii)=>{if(qs&&!i[0].toLowerCase().includes(qs))return"";const k=ci+"-"+ii,n=q[k]||0;
  const lb=i[2]=="f"?"Paket 3H2M":i[2]=="t"?"Paket 3H2M":i[2]=="s"?"Dijual":"per hari";
- const ch=i[2]=="d"&&n?`<div class="dur">${[...new Set([1,2,3,idays(k)])].sort((a,b)=>a-b).map(h=>`<button data-k="${k}" data-h="${h}" class="${idays(k)==h?"on":""}">${h} hari</button>`).join("")}</div>`:"";
+ const ch=i[2]!="s"&&n?(()=>{const dv=dayOf(i,k),base=i[2]=="d"?[1,2,3]:[3],lb2=h=>i[2]=="d"?h+" hari":"Paket 3 hari";return `<div class="dur">${base.map(h=>`<button data-k="${k}" data-h="${h}" class="${dv==h?"on":""}">${lb2(h)}</button>`).join("")}<button data-k="${k}" data-h="${Math.max(4,dv)}" class="${dv>3?"on":""}">Lebih</button></div>`+(dv>3?`<div class="dur ext"><button data-k="${k}" data-h="${dv-1}">−</button><span>${dv} hari</span><button data-k="${k}" data-h="${dv+1}">+</button></div>`:"")})():"";
  return `<div class="it"><div><b>${i[0]}</b><small>${rp(i[1]*1000)} · ${lb}</small></div><div class="st"><button data-k="${k}" data-d="-1">−</button><i>${n}</i><button class="p" data-k="${k}" data-d="1">+</button></div>${ch}</div>`}).join("")+"</details>"}).join("");
  upd()}
 function upd(){const r=calc();$("#tot").textContent=rp(r.tot);
- $("#lines").innerHTML=r.L.length?r.L.map(l=>`<div class="ln"><span>${l.n}${l.d?" ("+l.d+" hari)":""} × ${l.q}</span><span>${rp(l.s)}</span></div>`).join("")+
+ $("#lines").innerHTML=r.L.length?r.L.map(l=>`<div class="ln"><span>${l.n}${l.t=="d"||l.d>3?" ("+l.d+" hari)":""} × ${l.q}</span><span>${rp(l.s)}</span></div>`).join("")+
  (r.ong?`<div class="ln"><span>${OG.lb||"Ongkir"}</span><span>${rp(r.ong)}</span></div>`:"")+`<div class="ln t"><span>Total</span><span>${rp(r.tot)}</span></div>`+
  (r.dp?`<div class="ln"><span>DP</span><span>−${rp(r.dp)}</span></div><div class="ln"><b>Sisa bayar</b><b>${rp(r.sisa)}</b></div>`:""):`<div class="empty">Belum ada barang dipilih</div>`;
  $("#kmb").textContent=ret().kmb}
@@ -169,7 +174,7 @@ const HR=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"],BL=["Januari
 const tglP=d=>HR[d.getDay()]+" "+d.getDate()+" "+BL[d.getMonth()]+" "+d.getFullYear();
 const rb=n=>n%1000==0?"Rp "+(n/1000)+"rb":"Rp "+n.toLocaleString("id-ID");
 const stat=(t,d)=>d<=0?"":d>=t?"\nStatus: LUNAS ✅":"\nStatus: DP\nDP: "+rb(d)+"\nSisa: "+rb(t-d);
-const durN=l=>l.t=="f"||l.t=="t"?3:l.d;
+const durN=l=>l.d;
 const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const offN=(l)=>{const n=durN(l);return n<=1?1:n-1};
 function ret(){const r=calc(),t=$("#tgl").value,it=r.L.filter(l=>l.t!="s");
@@ -177,7 +182,7 @@ function ret(){const r=calc(),t=$("#tgl").value,it=r.L.filter(l=>l.t!="s");
  const dt=o=>{if(!t)return"-";const x=new Date(t+"T00:00:00");x.setDate(x.getDate()+o);return tglP(x)};
  const lama=!os.length?"-":os.length>1?os.join("/")+" Hari":lab(Math.max(...it.map(durN)));
  const isoO=o=>{if(!t)return"";const x=new Date(t+"T00:00:00");x.setDate(x.getDate()+o);return isoD(x)};
- const dates=os.slice().reverse().map(o=>{const gl=it.filter(l=>offN(l)==o);return{o,d:dt(o),iso:isoO(o),nm:gl.map(l=>l.n),rate:Math.round(gl.reduce((a,l)=>a+(l.t=="d"?l.u/l.d:l.t=="t"?25000:l.u/3)*l.q,0)/1000)*1000}});
+ const dates=os.slice().reverse().map(o=>{const gl=it.filter(l=>offN(l)==o);return{o,d:dt(o),iso:isoO(o),nm:gl.map(l=>l.n),rate:Math.round(gl.reduce((a,l)=>a+l.r*l.q,0)/1000)*1000}});
  return{lama,dates,os,kmb:t&&dates.length?"Kembali: "+dates.map(x=>x.d+(dates.length>1?" ("+x.nm.join(" & ")+")":"")).join(" · "):""}}
 function teks(){const r=calc(),t=$("#tgl").value,R=ret();let a="-";if(t)a=tglP(new Date(t+"T00:00:00"));
  const nm=l=>l.n+(l.q>1?" x"+l.q:""),sale=r.L.filter(l=>l.t=="s").map(nm),gs=R.os.map(o=>r.L.filter(l=>l.t!="s"&&offN(l)==o).map(nm));
@@ -201,7 +206,7 @@ $("#qrbox").addEventListener("click",async e=>{if(!e.target.closest("#shq"))retu
 $("#qrbox").addEventListener("click",e=>{if(!e.target.closest("#shr"))return;const n=waNo();if(!n){alert("Isi nomor WhatsApp penyewa");return}window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Pembayaran transfer ke salah satu rekening berikut:\n\n"+cfg.rek),"_blank")});
 $("#salin").onclick=async()=>{try{await navigator.clipboard.writeText(teks());alert("Teks invoice disalin")}catch(e){alert("Gagal menyalin. Tekan lama teks invoice lalu salin.")}};
 $("#baru").onclick=()=>{const r=calc();ctr++;sv("mg_ctr",ctr);hist.unshift({no:curNo,nama:$("#nama").value||"-",tgl:$("#tgl").value,tot:r.tot,dp:r.dp,wa:waNo(),m:metode(),wkt:Date.now(),grp:ret().dates.map(x=>({iso:x.iso,d:x.d,nm:x.nm,rate:x.rate})),teks:teks()});hist=hist.slice(0,500);sv("mg_hist",hist);updNav();
- Object.keys(q).forEach(k=>delete q[k]);Object.keys(dd).forEach(k=>delete dd[k]);["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));setOng();$("#inv").classList.add("h");draw();window.scrollTo(0,0)};
+ Object.keys(q).forEach(k=>delete q[k]);Object.keys(dd).forEach(k=>delete dd[k]);["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");resetId();OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));setOng();$("#inv").classList.add("h");draw();window.scrollTo(0,0)};
 let hf="act";
 function stt(h){const g=h.grp||[],t0=new Date();t0.setHours(0,0,0,0);let late=0,den=0,today=false,nx=Infinity,txt="";
  g.forEach(x=>{if(!x.iso)return;const d=new Date(x.iso+"T00:00:00"),n=Math.round((t0-d)/864e5);if(n>0){late=Math.max(late,n);den+=n*x.rate}else if(n==0)today=true;if(n<=0&&d.getTime()<nx){nx=d.getTime();txt=x.d}});
@@ -231,6 +236,9 @@ $("#rek").value=cfg.rek;
 function showQ(){$("#qrp").innerHTML=cfg.qris?`<img class="qr" style="max-width:220px" src="${cfg.qris}" alt="QRIS">`:""}showQ();
 $("#qrf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cfg.qris=c.toDataURL("image/jpeg",.85);showQ()};im.src=r.result};r.readAsDataURL(f)};
 $("#simp").onclick=()=>{cfg.rek=$("#rek").value;sv("mg_cfg",cfg);alert("Pengaturan tersimpan")};
+function resetId(){$("#ident").value="";$("#idm").value="";$("#idm").classList.add("h");document.querySelectorAll("#idc button").forEach(x=>x.classList.remove("on"))}
+$("#idc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#idc button").forEach(x=>x.classList.toggle("on",x===b));const o=b.dataset.v=="*";$("#idm").classList.toggle("h",!o);$("#ident").value=o?$("#idm").value.trim():b.dataset.v;if(o)$("#idm").focus()});
+$("#idm").oninput=()=>{$("#ident").value=$("#idm").value.trim()};
 const OG={svc:"none",lb:""},RATES=[10,20,30,40,50,60].map(x=>x*1000),KML=["0-5 km","5-10 km","10-15 km","15-20 km","20-25 km","25-30 km","30 km+"],SV={ant:["Ongkir COD/Antar",1],jem:["Ongkir Jemput",1],pp:["Ongkir Antar + Jemput",2]};
 function setOng(){const sv=OG.svc,ki=+$("#km").value;$("#kmbox").classList.toggle("h",sv=="none");$("#kmm").classList.toggle("h",sv=="none"||ki<6);let amt=0;OG.lb="";
  if(sv!="none"){const x=SV[sv];amt=ki<6?RATES[ki]*x[1]:(+$("#ongm").value||0);OG.lb=x[0]+" ("+KML[ki]+")"}
