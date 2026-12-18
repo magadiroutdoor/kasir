@@ -57,6 +57,10 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--ac);font:6
 .empty{color:var(--mut);text-align:center;padding:24px}
 pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 Barlow,sans-serif;background:#f7f7f7;padding:12px;border-radius:10px;margin:0}
 img.qr{max-width:100%;border-radius:8px;display:block;margin:8px auto}.h{display:none}
+header,.bar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media (max-height:520px){header{padding-top:6px;padding-bottom:6px}img.logo{width:38px;height:38px}header h1{font-size:20px}header small{display:none}nav{position:static}nav button{padding:8px}.bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}.bar small{display:none}.bar b{font-size:20px}.bar button{padding:8px 22px}body{padding-bottom:64px}}
+@media (min-width:800px){main{max-width:900px}#cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}#cats details{margin:0}}
 </style>
 </head>
 <body>
@@ -218,6 +222,9 @@ $("#bk").onclick=async()=>{const name="magadir-cadangan-"+new Date().toISOString
 $("#rs").onclick=()=>$("#rsf").click();
 $("#rsf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!="magadir-kasir"||!Array.isArray(d.hist))throw 0;const seen=new Set(hist.map(h=>h.no+"|"+h.wkt));d.hist.forEach(h=>{if(!seen.has(h.no+"|"+h.wkt))hist.push(h)});hist.sort((a,b)=>b.wkt-a.wkt);hist=hist.slice(0,500);ctr=Math.max(ctr,d.ctr||0);if(d.cfg){if(d.cfg.rek)cfg.rek=d.cfg.rek;if(d.cfg.qris)cfg.qris=d.cfg.qris}sv("mg_hist",hist);sv("mg_ctr",ctr);sv("mg_cfg",cfg);$("#rek").value=cfg.rek;showQ();msg("Berhasil dipulihkan: "+d.hist.length+" transaksi.")}catch(x){msg("File tidak cocok. Pilih file cadangan Magadir.")}};r.readAsText(f);e.target.value=""};
 bkTxt();setOng();
+function net(){const el=document.querySelector("header small");if(el)el.textContent=navigator.onLine?"Kasir sewa alat camping":"Mode offline · data tersimpan di HP"}
+addEventListener("online",net);addEventListener("offline",net);net();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0)addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}});
 $("#tgl").value=new Date().toISOString().slice(0,10);
 draw();
 </script>
