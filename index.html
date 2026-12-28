@@ -64,6 +64,9 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--ac);font:6
 #pm{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}#pm.h{display:none}
 .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.tl>div{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}.tl b{white-space:nowrap;display:block;font:700 26px "Barlow Condensed",sans-serif}.tl small{color:var(--mut);font-size:12px;line-height:1.2;display:block}.tl .al b{color:#d00000}
 .ti{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);margin-top:6px;cursor:pointer}
+#vw{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:21;display:flex;align-items:center;justify-content:center;padding:16px}#vw.h{display:none}
+.ckh{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.ckh span{color:#ff6a00;font-weight:700}.ckg{font-size:13px;color:var(--mut);margin-top:8px}
+.cki{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#111;margin-top:6px;font:500 16px Barlow,sans-serif}.cki b{width:24px;height:24px;flex:none;border:2px solid #bbb;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;color:#fff}.cki span{flex:1}.cki em{font-style:normal;font-size:13px;color:var(--mut)}.cki.on{background:#f6f6f6}.cki.on b{background:#111;border-color:#111}.cki.on span{text-decoration:line-through;color:var(--mut)}
 .empty{color:var(--mut);text-align:center;padding:24px}
 pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 Barlow,sans-serif;background:#f7f7f7;padding:12px;border-radius:10px;margin:0}
 img.qr{max-width:100%;border-radius:8px;display:block;margin:8px auto}.h{display:none}
@@ -88,6 +91,11 @@ main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env
   <input id="idm" class="h" placeholder="Ketik identitas lain, mis. Paspor" style="margin-top:8px">
   <input id="ident" type="hidden"><input id="idst" type="hidden">
   <div class="chips" id="idsc" style="margin-top:6px"><button data-v="difoto">Difoto saja (tidak ditahan)</button></div>
+  <small id="idhint" style="color:#ff6a00;font-weight:600;display:none;margin-top:6px">Jangan lupa foto identitasnya di bawah ini.</small>
+  <label>Foto identitas (opsional)</label>
+  <input type="file" id="idf" accept="image/*" style="display:none">
+  <div class="rowb"><button type="button" class="btn o" id="idfb" style="margin-top:0">Ambil / pilih foto</button><button type="button" class="btn x" id="idfx" style="margin-top:0;display:none">Hapus foto</button></div>
+  <img id="idp" class="qr" style="max-width:200px;display:none" alt="Foto identitas">
   <label>Tanggal ambil</label><input id="tgl" type="date">
   <input id="hari" type="hidden" value="1">
   <small id="kmb" style="color:#ff6a00;font-weight:600;display:block;margin-top:8px"></small>
@@ -153,6 +161,7 @@ main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env
  </div>
 </section>
 </main>
+<div id="vw" class="h"><div class="card" style="width:100%;max-width:420px;margin:0"><h2 id="vwt">Foto identitas</h2><img id="vwi" alt="Foto identitas" style="width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#f3f3f3"><div class="rowb"><button class="btn o" id="vwx">Tutup</button><button class="btn x" id="vwd">Hapus foto</button></div></div></div>
 <div id="pm" class="h"><div class="card" style="width:100%;max-width:340px;margin:0"><h2>Masukkan PIN</h2><input id="pm2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"><div class="rowb"><button class="btn o" id="pmx">Batal</button><button class="btn" id="pmok">OK</button></div><p id="pmmsg" style="color:#d00000;font-weight:600;margin:8px 0 0"></p></div></div>
 <div class="bar" id="bar"><div><small>Total</small><br><b id="tot">Rp0</b></div><button id="go">Lanjut</button></div>
 <script>
@@ -236,9 +245,9 @@ $("#kirim").onclick=()=>{let n=($("#wa").value||"").replace(/\D/g,"");if(n.start
 $("#qrbox").addEventListener("click",async e=>{if(!e.target.closest("#shq"))return;try{const a=atob(cfg.qris.split(",")[1]),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);const f=new File([u],"QRIS-Magadir.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else alert("Browser ini tidak bisa membagikan gambar. Tekan lama gambar QRIS lalu simpan atau bagikan.")}catch(x){}});
 $("#qrbox").addEventListener("click",e=>{if(!e.target.closest("#shr"))return;const n=waNo();if(!n){alert("Isi nomor WhatsApp penyewa");return}window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Pembayaran transfer ke salah satu rekening berikut:\n\n"+cfg.rek),"_blank")});
 $("#salin").onclick=async()=>{try{await navigator.clipboard.writeText(teks());alert("Teks invoice disalin")}catch(e){alert("Gagal menyalin. Tekan lama teks invoice lalu salin.")}};
-$("#baru").onclick=()=>{const r=calc(),ent={no:curNo,nama:$("#nama").value||"-",tgl:$("#tgl").value,tot:r.tot,dp:r.dp,wa:waNo(),m:metode(),wkt:Date.now(),ident:$("#ident").value,its:calc().L.map(l=>({n:l.n,q:l.q,s:l.s})),grp:ret().dates.map(x=>({iso:x.iso,d:x.d,nm:x.nm,rate:x.rate})),st:snap(),teks:teks()};if(editNo){const ix=hist.findIndex(h=>h.no==editNo);if(ix>=0){ent.wkt=hist[ix].wkt;ent.ret=hist[ix].ret;ent.denda=hist[ix].denda;hist[ix]=ent}else hist.unshift(ent)}else{ctr++;sv("mg_ctr",ctr);hist.unshift(ent)}const wasEdit=editNo;editNo=null;$("#editbn").classList.add("h");
+$("#baru").onclick=()=>{const r=calc(),ent={no:curNo,nama:$("#nama").value||"-",tgl:$("#tgl").value,tot:r.tot,dp:r.dp,wa:waNo(),m:metode(),wkt:Date.now(),ident:$("#ident").value,its:calc().L.map(l=>({n:l.n,q:l.q,s:l.s})),grp:ret().dates.map(x=>({iso:x.iso,d:x.d,nm:x.nm,rate:x.rate})),st:snap(),teks:teks()};if(editNo){const ix=hist.findIndex(h=>h.no==editNo);if(ix>=0){ent.wkt=hist[ix].wkt;ent.ret=hist[ix].ret;ent.denda=hist[ix].denda;ent.rts=hist[ix].rts;ent.foto=hist[ix].foto;hist[ix]=ent}else hist.unshift(ent)}else{ctr++;sv("mg_ctr",ctr);hist.unshift(ent)}if(idPhoto){ent.foto=true;fput(ent.no,idPhoto).catch(()=>{})}const wasEdit=editNo;editNo=null;$("#editbn").classList.add("h");
 hist=hist.slice(0,500);sv("mg_hist",hist);updNav();
- Object.keys(q).forEach(k=>delete q[k]);Object.keys(dd).forEach(k=>delete dd[k]);["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");resetId();$("#cust").textContent="";OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));setOng();$("#inv").classList.add("h");draw();window.scrollTo(0,0);if(wasEdit)document.querySelector("nav button[data-v=riwayat]").click()};
+ Object.keys(q).forEach(k=>delete q[k]);Object.keys(dd).forEach(k=>delete dd[k]);["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");resetId();idPhoto=null;editHasFoto=false;showIdp();$("#cust").textContent="";OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));setOng();$("#inv").classList.add("h");draw();window.scrollTo(0,0);if(wasEdit)document.querySelector("nav button[data-v=riwayat]").click()};
 function setIdent(v){resetId();if(!v)return;const bt=[...document.querySelectorAll("#idc button")],k=bt.find(b=>b.dataset.v==v&&v!="*");if(k)k.classList.add("on");else{bt[3].classList.add("on");$("#idm").classList.remove("h");$("#idm").value=v}$("#ident").value=v}
 function updNames(){$("#nmlist").innerHTML=[...new Set(hist.map(h=>h.nama).filter(n=>n&&n!="-"))].slice(0,100).map(n=>`<option value="${n.replace(/"/g,"&quot;")}">`).join("")}
 function custInfo(l){$("#cust").textContent=l.length?"Pelanggan langganan · "+l.length+"× sewa · total "+rb(l.reduce((a,h)=>a+h.tot,0)):""}
@@ -295,8 +304,8 @@ $("#pmok").onclick=()=>{const now=Date.now();if(now<lockUntil){$("#pmmsg").textC
  else{tries++;$("#pm2").value="";if(tries>=5){lockUntil=now+6e4;tries=0;$("#pmmsg").textContent="Terlalu banyak salah. Coba lagi 1 menit lagi."}else $("#pmmsg").textContent="PIN salah"}};
 $("#pm2").addEventListener("keydown",e=>{if(e.key=="Enter")$("#pmok").click()});
 function snap(){return{nama:$("#nama").value,wa:$("#wa").value,ident:$("#ident").value,ids:$("#idst").value,tgl:$("#tgl").value,dp:$("#dp").value,cat:$("#cat").value,m:metode(),svc:OG.svc,km:$("#km").value,ongm:$("#ongm").value,sel:calc().L.map(l=>({n:l.n,q:l.q,d:l.d}))}}
-function clearAll(){clrSel();["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");resetId();$("#cust").textContent="";OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));const mq=document.querySelector("input[name=m][value=QRIS]");mq.checked=true;document.querySelectorAll(".pay label").forEach(l=>l.classList.toggle("on",l.contains(mq)));setOng();draw()}
-function loadEdit(h){const st=h.st;clearAll();$("#nama").value=st.nama;$("#wa").value=st.wa;$("#tgl").value=st.tgl;$("#dp").value=st.dp;$("#cat").value=st.cat;setIdent(st.ident);setIds(st.ids||"");
+function clearAll(){clrSel();["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");resetId();idPhoto=null;editHasFoto=false;showIdp();$("#cust").textContent="";OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));const mq=document.querySelector("input[name=m][value=QRIS]");mq.checked=true;document.querySelectorAll(".pay label").forEach(l=>l.classList.toggle("on",l.contains(mq)));setOng();draw()}
+function loadEdit(h){const st=h.st;clearAll();$("#nama").value=st.nama;$("#wa").value=st.wa;$("#tgl").value=st.tgl;$("#dp").value=st.dp;$("#cat").value=st.cat;setIdent(st.ident);setIds(st.ids||"");editHasFoto=!!h.foto;showIdp();
  const mr=document.querySelector(`input[name=m][value="${st.m}"]`);if(mr){mr.checked=true;document.querySelectorAll(".pay label").forEach(l=>l.classList.toggle("on",l.contains(mr)))}
  OG.svc=st.svc;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s==st.svc));$("#km").value=st.km;$("#ongm").value=st.ongm;
  const miss=[];st.sel.forEach(x=>{let f=false;D.forEach((c,ci)=>c[1].forEach((i,ii)=>{if(i[0]==x.n){q[ci+"-"+ii]=x.q;if(x.d)dd[ci+"-"+ii]=x.d;f=true}}));if(!f)miss.push(x.n)});
@@ -345,10 +354,30 @@ $("#gbr").onclick=()=>{if(!calc().L.length)return;const cv=invImg(),u=cv.toDataU
  try{const a=atob(u.split(",")[1]),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);const f=new File([b],"invoice-"+curNo+".png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
   else{const l=document.createElement("a");l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove()}}catch(e){}};
+let idPhoto=null,editHasFoto=false,viewH=null,vwArm=false;
+const idbo=()=>new Promise((res,rej)=>{const r=indexedDB.open("magadir",1);r.onupgradeneeded=()=>r.result.createObjectStore("foto");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const fput=(k,v)=>idbo().then(db=>new Promise((res,rej)=>{const t=db.transaction("foto","readwrite");t.objectStore("foto").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
+const fget=k=>idbo().then(db=>new Promise((res,rej)=>{const r=db.transaction("foto").objectStore("foto").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const fdel=k=>idbo().then(db=>new Promise((res,rej)=>{const t=db.transaction("foto","readwrite");t.objectStore("foto").delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
+function hint(){const el=document.getElementById("idhint");if(el)el.style.display=$("#idst").value&&!idPhoto&&!editHasFoto?"block":"none"}
+function showIdp(){$("#idp").src=idPhoto||"";$("#idp").style.display=idPhoto?"block":"none";$("#idfx").style.display=idPhoto?"":"none";$("#idfb").textContent=idPhoto?"Ganti foto":editHasFoto?"Ganti foto (sudah ada)":"Ambil / pilih foto";hint()}
+function shrink(f,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.src=fr.result};fr.readAsDataURL(f)}
+$("#idfb").onclick=()=>$("#idf").click();
+$("#idf").onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,u=>{idPhoto=u;showIdp()});e.target.value=""};
+$("#idfx").onclick=()=>{idPhoto=null;showIdp()};
+function showFoto(h){fget(h.no).then(u=>{if(!u){alert("Foto tidak ditemukan di perangkat ini.");return}viewH=h;vwArm=false;$("#vwd").textContent="Hapus foto";$("#vwi").src=u;$("#vwt").textContent=h.nama+" · "+(h.ident||"identitas");$("#vw").classList.remove("h")}).catch(()=>alert("Foto tidak bisa dibuka."))}
+$("#vwx").onclick=()=>{$("#vw").classList.add("h");$("#vwi").src="";viewH=null};
+$("#vwd").onclick=()=>{if(!viewH)return;if(!vwArm){vwArm=true;$("#vwd").textContent="Yakin hapus? Tekan lagi";return}const h=viewH;fdel(h.no).catch(()=>{});h.foto=false;sv("mg_hist",hist);$("#vwx").click();drawHist()};
+function chkDone(h){const all=h.grp.every(g=>g.nm.every(n=>h.rts&&h.rts[n]));if(all){h.ret=Date.now();h.denda=stt(h).den}else{delete h.ret;delete h.denda}}
+function ckHtml(h,i,s){if(!(h.grp&&h.grp.some(g=>g.nm&&g.nm.length)))return `<button class="btn" data-a="kembali" data-i="${i}">Tandai sudah kembali</button>`;const R=h.rts||{};
+ return `<div class="ckh"><b>Ceklis barang kembali</b><span>${s.done}/${s.total}</span></div>`+h.grp.map((g,gi)=>(h.grp.length>1?`<div class="ckg">Kembali ${g.d}</div>`:"")+g.nm.map((n,ni)=>`<button class="cki ${R[n]?"on":""}" data-a="ck" data-i="${i}" data-g="${gi}" data-k="${ni}"><b>${R[n]?"✓":""}</b><span>${esc(n)}</span>${R[n]?`<em>${new Date(R[n]).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</em>`:""}</button>`).join("")).join("")+`<button class="btn" data-a="semua" data-i="${i}">Tandai semua sudah kembali</button>`}
 let hf="act";
-function stt(h){const g=h.grp||[],t0=new Date();t0.setHours(0,0,0,0);let late=0,den=0,today=false,nx=Infinity,txt="";
- g.forEach(x=>{if(!x.iso)return;const d=new Date(x.iso+"T00:00:00"),n=Math.round((t0-d)/864e5);if(n>0){late=Math.max(late,n);den+=n*x.rate}else if(n==0)today=true;if(n<=0&&d.getTime()<nx){nx=d.getTime();txt=x.d}});
- return{late,den,today,nx,txt,dtxt:g.map(x=>x.d+(g.length>1?" ("+x.nm.join(" & ")+")":"")).join(", ")}}
+function stt(h){const g=h.grp||[],R=h.rts||{},t0=new Date();t0.setHours(0,0,0,0);let late=0,den=0,today=false,nx=Infinity,txt="",done=0,total=0;
+ g.forEach(x=>{const nm=x.nm||[],all=nm.length>0&&nm.every(n=>R[n]);total+=nm.length;done+=nm.filter(n=>R[n]).length;if(!x.iso)return;
+  const d=new Date(x.iso+"T00:00:00");let ref=t0;if(all){ref=new Date(Math.max(...nm.map(n=>R[n])));ref.setHours(0,0,0,0)}
+  const n=Math.round((ref-d)/864e5);if(n>0){den+=n*x.rate;if(!all)late=Math.max(late,n)}else if(!all&&n==0)today=true;
+  if(!all&&n<=0&&d.getTime()<nx){nx=d.getTime();txt=x.d}});
+ return{late,den,today,nx,txt,done,total,dtxt:g.map(x=>x.d+(g.length>1?" ("+x.nm.join(" & ")+")":"")).join(", ")}}
 function updNav(){const n=hist.filter(h=>!h.ret).map(stt).filter(x=>x.late>0||x.today).length;document.querySelector("nav button[data-v=riwayat]").textContent="Riwayat"+(n?" ("+n+")":"");updNames();drawToday()}
 function drawHist(){updNav();const hq=($("#hq").value||"").toLowerCase().trim(),it=hist.map((h,i)=>({h,i,s:stt(h)})).filter(x=>!hq||((x.h.nama||"")+" "+x.h.no+" "+(x.h.wa||"")).toLowerCase().includes(hq)),act=it.filter(x=>!x.h.ret),dn=it.filter(x=>x.h.ret);
  act.sort((a,b)=>(b.s.late-a.s.late)||(+b.s.today-+a.s.today)||(a.s.nx-b.s.nx));
@@ -358,14 +387,17 @@ function drawHist(){updNav();const hq=($("#hq").value||"").toLowerCase().trim(),
   const rt=h.ret?`<span class="bdg ok">SUDAH KEMBALI ${new Date(h.ret).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</span>`+(h.denda?` <span class="bdg late">Denda ${rb(h.denda)}</span>`:""):s.late>0?`<span class="bdg late">TERLAMBAT ${s.late} hari · denda ${rb(s.den)}</span>`:s.today?`<span class="bdg dp">KEMBALI HARI INI</span>`:s.txt?`<span class="bdg no">Kembali ${s.txt}</span>`:"";
   const idb=h.ident?(h.st&&h.st.ids?`<span class="bdg dp">ID difoto · ${esc(h.ident)}</span>`:`<span class="bdg no">ID ditahan · ${esc(h.ident)}</span>`):"";
   return `<div class="card"><div class="ln"><b>${h.nama}</b><span>${rb(h.tot)}</span></div><div style="color:var(--mut)">${h.no} · ${h.m} · ${new Date(h.wkt).toLocaleDateString("id-ID")}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${rt}<span class="bdg ${ls?"ok":dp>0?"dp":"no"}">${pay}</span>${idb}</div>`+
-  (h.ret?"":`<button class="btn" data-a="kembali" data-i="${i}">Tandai sudah kembali</button>`)+
+  (h.ret?"":ckHtml(h,i,s))+
   `<div class="rowb">${ls?"":`<button class="btn g" data-a="lunas" data-i="${i}">Tandai lunas</button>`}${h.wa&&!h.ret?`<button class="btn g" data-a="ingat" data-i="${i}">Ingatkan via WA</button>`:""}</div>`+
-  `<div class="rowb">${h.wa?`<button class="btn o" data-a="wa" data-i="${i}">Kirim invoice WA</button>`:""}<button class="btn o" data-a="salin" data-i="${i}">Salin invoice</button></div><div class="rowb">${h.st?`<button class="btn o" data-a="edit" data-i="${i}">Edit</button>`:""}<button class="btn x" data-a="hapus" data-i="${i}">${delArm===String(i)?"Yakin hapus? Tekan lagi":"Hapus"}</button></div></div>`}).join(""):`<div class="empty">${hf=="act"?"Tidak ada barang yang sedang disewa":"Belum ada transaksi selesai"}</div>`)}
+  `<div class="rowb">${h.wa?`<button class="btn o" data-a="wa" data-i="${i}">Kirim invoice WA</button>`:""}<button class="btn o" data-a="salin" data-i="${i}">Salin invoice</button></div><div class="rowb">${h.foto?`<button class="btn o" data-a="foto" data-i="${i}">Foto ID</button>`:""}${h.st?`<button class="btn o" data-a="edit" data-i="${i}">Edit</button>`:""}<button class="btn x" data-a="hapus" data-i="${i}">${delArm===String(i)?"Yakin hapus? Tekan lagi":"Hapus"}</button></div></div>`}).join(""):`<div class="empty">${hf=="act"?"Tidak ada barang yang sedang disewa":"Belum ada transaksi selesai"}</div>`)}
 $("#hist").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.f){hf=b.dataset.f;drawHist();return}
  const h=hist[b.dataset.i],a=b.dataset.a;if(!h)return;const st=stt(h);
  if(a=="edit"){pinGate(()=>loadEdit(h));return}
- if(a=="hapus"){const ix=b.dataset.i;pinGate(()=>{if(delArm===ix){hist.splice(+ix,1);sv("mg_hist",hist);delArm=null;drawHist()}else{delArm=ix;drawHist();setTimeout(()=>{if(delArm===ix){delArm=null;drawHist()}},4000)}});return}
+ if(a=="hapus"){const ix=b.dataset.i;pinGate(()=>{if(delArm===ix){if(hist[+ix].foto)fdel(hist[+ix].no).catch(()=>{});hist.splice(+ix,1);sv("mg_hist",hist);delArm=null;drawHist()}else{delArm=ix;drawHist();setTimeout(()=>{if(delArm===ix){delArm=null;drawHist()}},4000)}});return}
+ if(a=="foto"){pinGate(()=>showFoto(h));return}
+ if(a=="ck"){const nn=h.grp[+b.dataset.g].nm[+b.dataset.k];h.rts=h.rts||{};if(h.rts[nn])delete h.rts[nn];else h.rts[nn]=Date.now();chkDone(h);sv("mg_hist",hist);drawHist();return}
+ if(a=="semua"){h.rts=h.rts||{};h.grp.forEach(g=>g.nm.forEach(n=>{if(!h.rts[n])h.rts[n]=Date.now()}));chkDone(h);sv("mg_hist",hist);drawHist();return}
  if(a=="kembali"){h.ret=Date.now();h.denda=st.den;sv("mg_hist",hist);drawHist()}
  else if(a=="lunas"){h.dp=h.tot;h.teks=h.teks.replace(/(Total Biaya: [^\n]*)(\nStatus:[^\n]*(\nDP:[^\n]*\nSisa:[^\n]*)?)?/,"$1"+stat(h.tot,h.tot));sv("mg_hist",hist);drawHist()}
  else if(a=="ingat"){const m="Halo kak "+h.nama+", ini pengingat dari Magadir Outdoor 🏕️\n\nJadwal pengembalian barang sewa ("+h.no+"):\n"+(st.dtxt||"-")+"\nPengembalian maksimal jam 12 malam.\n"+(st.late>0?"\nBarang sudah melewati jatuh tempo "+st.late+" hari. Denda keterlambatan saat ini "+rb(st.den)+". Mohon segera dikembalikan ya kak.\n":"")+"\nTerima kasih 🙏";window.open("https://wa.me/"+h.wa+"?text="+encodeURIComponent(m),"_blank")}
@@ -378,7 +410,7 @@ function showQ(){$("#qrp").innerHTML=cfg.qris?`<img class="qr" style="max-width:
 $("#qrf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cfg.qris=c.toDataURL("image/jpeg",.85);showQ()};im.src=r.result};r.readAsDataURL(f)};
 $("#simp").onclick=()=>{cfg.rek=$("#rek").value;sv("mg_cfg",cfg);alert("Pengaturan tersimpan")};
 const identTxt=()=>($("#ident").value||"-")+($("#idst").value&&$("#ident").value?" (difoto, tidak ditahan)":"");
-function setIds(v){$("#idst").value=v;document.querySelectorAll("#idsc button").forEach(b=>b.classList.toggle("on",b.dataset.v==v))}
+function setIds(v){$("#idst").value=v;document.querySelectorAll("#idsc button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));hint()}
 function resetId(){setIds("");$("#ident").value="";$("#idm").value="";$("#idm").classList.add("h");document.querySelectorAll("#idc button").forEach(x=>x.classList.remove("on"))}
 $("#idc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#idc button").forEach(x=>x.classList.toggle("on",x===b));const o=b.dataset.v=="*";$("#idm").classList.toggle("h",!o);$("#ident").value=o?$("#idm").value.trim():b.dataset.v;if(o)$("#idm").focus()});
 $("#idsc").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setIds($("#idst").value?"":"difoto")});
