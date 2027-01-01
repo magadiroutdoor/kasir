@@ -64,6 +64,7 @@ summary::-webkit-details-marker{display:none}summary span{color:var(--ac);font:6
 #pm{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}#pm.h{display:none}
 .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.tl>div{border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}.tl b{white-space:nowrap;display:block;font:700 26px "Barlow Condensed",sans-serif}.tl small{color:var(--mut);font-size:12px;line-height:1.2;display:block}.tl .al b{color:#d00000}
 .ti{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);margin-top:6px;cursor:pointer}
+#exm{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:21;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto}#exm.h{display:none}
 #ltm{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:22;display:flex;align-items:center;justify-content:center;padding:16px}#ltm.h{display:none}
 .card.lt{border-color:#d00000;box-shadow:0 0 0 1px #d00000}
 #fbm{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:21;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto}#fbm.h{display:none}
@@ -173,6 +174,7 @@ main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env
  </div>
 </section>
 </main>
+<div id="exm" class="h"><div class="card" style="width:100%;max-width:440px;margin:0 auto"><h2 id="ext">Perpanjang sewa</h2><div id="exb"></div></div></div>
 <div id="ltm" class="h"><div class="card" style="width:100%;max-width:420px;margin:0"><h2 id="ltt" style="color:#d00000">Ada penyewa terlambat</h2><div id="ltl"></div><div class="rowb"><button class="btn o" id="ltx">Nanti</button><button class="btn" id="lty">Lihat di Riwayat</button></div></div></div>
 <div id="fbm" class="h"><div class="card" style="width:100%;max-width:440px;margin:0 auto"><h2 id="fbtt">Foto barang</h2><div id="fbc"></div>
  <input type="file" id="fbf" accept="image/*" multiple style="display:none">
@@ -266,7 +268,7 @@ $("#kirim").onclick=()=>{let n=($("#wa").value||"").replace(/\D/g,"");if(n.start
 $("#qrbox").addEventListener("click",async e=>{if(!e.target.closest("#shq"))return;try{const a=atob(cfg.qris.split(",")[1]),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);const f=new File([u],"QRIS-Magadir.jpg",{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else alert("Browser ini tidak bisa membagikan gambar. Tekan lama gambar QRIS lalu simpan atau bagikan.")}catch(x){}});
 $("#qrbox").addEventListener("click",e=>{if(!e.target.closest("#shr"))return;const n=waNo();if(!n){alert("Isi nomor WhatsApp penyewa");return}window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Pembayaran transfer ke salah satu rekening berikut:\n\n"+cfg.rek),"_blank")});
 $("#salin").onclick=async()=>{try{await navigator.clipboard.writeText(teks());alert("Teks invoice disalin")}catch(e){alert("Gagal menyalin. Tekan lama teks invoice lalu salin.")}};
-$("#baru").onclick=()=>{const r=calc(),ent={no:curNo,nama:$("#nama").value||"-",tgl:$("#tgl").value,tot:r.tot,dp:r.dp,wa:waNo(),m:metode(),wkt:Date.now(),ident:$("#ident").value,its:calc().L.map(l=>({n:l.n,q:l.q,s:l.s})),grp:ret().dates.map(x=>({iso:x.iso,d:x.d,nm:x.nm,rate:x.rate})),st:snap(),teks:teks()};if(editNo){const ix=hist.findIndex(h=>h.no==editNo);if(ix>=0){ent.wkt=hist[ix].wkt;ent.ret=hist[ix].ret;ent.denda=hist[ix].denda;ent.rts=hist[ix].rts;ent.foto=hist[ix].foto;ent.fb=hist[ix].fb;ent.thx=hist[ix].thx;ent.lunasAt=hist[ix].lunasAt;hist[ix]=ent}else hist.unshift(ent)}else{ctr++;sv("mg_ctr",ctr);hist.unshift(ent)}if(idPhoto){ent.foto=true;fput(ent.no,idPhoto).catch(()=>{})}if(brgPhotos.length){ent.fb=(ent.fb||0)+brgPhotos.length;saveBrg(ent.no,brgPhotos)}const wasEdit=editNo;editNo=null;$("#editbn").classList.add("h");
+$("#baru").onclick=()=>{const r=calc(),ent={no:curNo,nama:$("#nama").value||"-",tgl:$("#tgl").value,tot:r.tot,dp:r.dp,wa:waNo(),m:metode(),wkt:Date.now(),ident:$("#ident").value,its:calc().L.map(l=>({n:l.n,q:l.q,s:l.s})),grp:ret().dates.map(x=>({iso:x.iso,d:x.d,nm:x.nm,rate:x.rate})),st:snap(),teks:teks()};if(editNo){const ix=hist.findIndex(h=>h.no==editNo);if(ix>=0){ent.wkt=hist[ix].wkt;ent.ret=hist[ix].ret;ent.denda=hist[ix].denda;ent.rts=hist[ix].rts;ent.foto=hist[ix].foto;ent.fb=hist[ix].fb;ent.ext=hist[ix].ext;ent.thx=hist[ix].thx;ent.lunasAt=hist[ix].lunasAt;hist[ix]=ent}else hist.unshift(ent)}else{ctr++;sv("mg_ctr",ctr);hist.unshift(ent)}if(idPhoto){ent.foto=true;fput(ent.no,idPhoto).catch(()=>{})}if(brgPhotos.length){ent.fb=(ent.fb||0)+brgPhotos.length;saveBrg(ent.no,brgPhotos)}const wasEdit=editNo;editNo=null;$("#editbn").classList.add("h");
 hist=hist.slice(0,500);sv("mg_hist",hist);updNav();
  Object.keys(q).forEach(k=>delete q[k]);Object.keys(dd).forEach(k=>delete dd[k]);["nama","wa","ident","dp","cat","ongm"].forEach(i=>$("#"+i).value="");resetId();idPhoto=null;editHasFoto=false;showIdp();brgPhotos=[];showBrg();$("#cust").textContent="";OG.svc="none";$("#km").value=0;document.querySelectorAll("#svc button").forEach(b=>b.classList.toggle("on",b.dataset.s=="none"));setOng();$("#inv").classList.add("h");draw();window.scrollTo(0,0);if(wasEdit)document.querySelector("nav button[data-v=riwayat]").click()};
 function setIdent(v){resetId();if(!v)return;const bt=[...document.querySelectorAll("#idc button")],k=bt.find(b=>b.dataset.v==v&&v!="*");if(k)k.classList.add("on");else{bt[3].classList.add("on");$("#idm").classList.remove("h");$("#idm").value=v}$("#ident").value=v}
@@ -442,6 +444,32 @@ $("#fbf").onchange=e=>{const fs=[...e.target.files].slice(0,6);e.target.value=""
 $("#fbx").onclick=()=>{$("#fbm").classList.add("h");fbH=null};
 function lateMsg(h,st){const L=st.det.map(d=>"• "+d.nm+": "+d.n+" hari × "+rp(d.rate)+" = "+rp(d.n*d.rate)+(d.open?"":" (sudah dikembalikan)")).join("\n");
  return "Halo kak "+h.nama+", kami dari Magadir Outdoor 🏕️\n\nBarang sewa kakak (No. "+h.no+") sudah melewati jadwal pengembalian.\n\nSesuai ketentuan, keterlambatan dikenakan denda *tambah 1 hari sesuai total harga sewa 1 hari*, dihitung untuk setiap hari keterlambatan.\n\n*Rincian denda saat ini:*\n"+L+"\n\n*Total denda: "+rp(st.den)+"*\n\nDenda terus bertambah setiap hari sampai barang dikembalikan. Mohon segera dikembalikan ya kak 🙏"}
+let exH=null,exN=1;
+function itemRate(name,h){let q=1,r=null;const f=((h.st&&h.st.sel)||h.its||[]).find(x=>x.n==name);if(f&&f.q)q=f.q;D.forEach(c=>c[1].forEach(i=>{if(i[0]==name)r=i[2]=="d"?i[1]*1000:i[2]=="f"?(i[3]?i[3]*1000:Math.round(i[1]/3)*1000):0}));return{q,r}}
+function exCalc(h){const R=h.rts||{},items=[];(h.grp||[]).forEach((g,gi)=>g.nm.forEach(n=>{if(!R[n]){const o=itemRate(n,h);items.push({n,gi,q:o.q,r:o.r!=null?o.r:Math.round((g.rate||0)/Math.max(1,g.nm.length))})}}));return{items,perDay:items.reduce((a,x)=>a+x.r*x.q,0)}}
+const addIso=(iso,n)=>{const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return isoD(d)};
+function drawEx(){const h=exH,c=exCalc(h);$("#ext").textContent="Perpanjang sewa · "+h.nama;
+ if(!c.items.length){$("#exb").innerHTML=`<p>Semua barang sudah dikembalikan.</p><button class="btn" data-x="batal">Tutup</button>`;return}
+ const gis=[...new Set(c.items.map(x=>x.gi))],cost=exN*c.perDay;
+ $("#exb").innerHTML=`<div class="ckg">Barang yang diperpanjang</div>`+c.items.map(x=>`<div class="ti" style="cursor:default"><span>${esc(x.n)}${x.q>1?" × "+x.q:""}</span><span style="color:var(--mut)">${rp(x.r*x.q)}/hari</span></div>`).join("")+
+ `<div class="ckh"><b>Tambah hari</b><span></span></div><div class="dur ext"><button data-x="-1">−</button><span>${exN} hari</span><button data-x="1">+</button></div>`+
+ `<div class="ln" style="margin-top:10px"><span>Total harga sewa 1 hari</span><b>${rp(c.perDay)}</b></div><div class="ln t"><span>Biaya tambahan</span><span style="color:#ff6a00">${rp(cost)}</span></div>`+
+ `<div class="ckg" style="margin-top:10px">Jadwal kembali baru</div>`+gis.map(gi=>{const g=h.grp[gi];return `<div style="padding:4px 0"><b>${g.iso?tglP(new Date(addIso(g.iso,exN)+"T00:00:00")):"-"}</b><br><small style="color:var(--mut)">${esc(c.items.filter(x=>x.gi==gi).map(x=>x.n).join(" & "))}</small></div>`}).join("")+
+ `<div class="rowb"><button class="btn o" data-x="batal">Batal</button><button class="btn" data-x="kirim">${h.wa?"Perpanjang & kirim WA":"Perpanjang & salin pesan"}</button></div>`}
+function openEx(h){exH=h;exN=1;drawEx();$("#exm").classList.remove("h")}
+function applyEx(h,n){const c=exCalc(h),cost=n*c.perDay,gis=[...new Set(c.items.map(x=>x.gi))],names=c.items.map(x=>x.n),lines=[];
+ gis.forEach(gi=>{const g=h.grp[gi];if(g.iso){g.iso=addIso(g.iso,n);g.d=tglP(new Date(g.iso+"T00:00:00"))}lines.push({d:g.d,nm:c.items.filter(x=>x.gi==gi).map(x=>x.n)})});
+ if(h.st&&h.st.sel)h.st.sel.forEach(x=>{if(names.indexOf(x.n)>=0&&x.d)x.d+=n});
+ h.tot+=cost;(h.ext=h.ext||[]).push({ts:Date.now(),n,amt:cost});
+ const blk="\n\n*Perpanjangan +"+n+" hari* ("+rb(cost)+")\n"+lines.map(l=>"Kembali: *"+(l.d||"-")+"* ("+l.nm.join(" & ")+")").join("\n");
+ h.teks=(h.teks||"").replace(/Total Biaya: [^\n]*(\nStatus:[^\n]*(\nDP:[^\n]*\nSisa:[^\n]*)?)?/,"Total Biaya: "+rb(h.tot)+stat(h.tot,h.dp)).replace(/\n\n_{10,}/,m=>blk+m);
+ const sisa=Math.max(0,h.tot-(h.dp||0));
+ return "Halo kak "+h.nama+", ini konfirmasi perpanjangan sewa dari Magadir Outdoor 🏕️\n\nNo. invoice: "+h.no+"\nPerpanjangan: *+"+n+" hari*\n\nBarang yang diperpanjang:\n"+names.map(x=>"• "+x).join("\n")+"\n\nBiaya tambahan: *"+rp(cost)+"* ("+n+" hari × "+rp(c.perDay)+" total sewa 1 hari)\n\nJadwal pengembalian baru:\n"+lines.map(l=>"*"+(l.d||"-")+"*\n("+l.nm.join(" & ")+")").join("\n")+"\n\nTotal sewa sekarang: "+rp(h.tot)+"\n"+((h.dp||0)>=h.tot?"Status: *LUNAS*":"Sudah dibayar: "+rp(h.dp||0)+"\n*Sisa bayar: "+rp(sisa)+"*")+"\n\nPembayaran tambahan bisa lewat QRIS atau transfer ya kak. Terima kasih 🙏"}
+$("#exb").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!exH)return;const x=b.dataset.x;
+ if(x=="batal"){$("#exm").classList.add("h");exH=null;return}
+ if(x=="-1"||x=="1"){exN=Math.max(1,Math.min(14,exN+ +x));drawEx();return}
+ if(x=="kirim"){const h=exH,m=applyEx(h,exN);sv("mg_hist",hist);$("#exm").classList.add("h");exH=null;drawHist();
+  if(h.wa)window.open("https://wa.me/"+h.wa+"?text="+encodeURIComponent(m),"_blank");else{try{await navigator.clipboard.writeText(m);alert("Pesan perpanjangan disalin.")}catch(e2){}}}});
 let lastLate=0;
 function lateList(){return hist.filter(h=>!h.ret).map(h=>({h,s:stt(h)})).filter(x=>x.s.late>0).sort((a,b)=>b.s.late-a.s.late)}
 function lateBn(){const L=lateList();if(!L.length)return"";return `<div class="card" style="background:#fff0f0;border-color:#d00000"><b style="color:#d00000">⚠ ${L.length} penyewa terlambat</b><br><small style="color:#7a1f1f">Total denda berjalan ${rb(L.reduce((a,x)=>a+x.s.den,0))}. Kartunya berbingkai merah di bawah.</small></div>`}
@@ -466,8 +494,8 @@ function drawHist(){updNav();const hq=($("#hq").value||"").toLowerCase().trim(),
  $("#hist").innerHTML=note+lateBn()+chips+(list.length?list.map(({h,i,s})=>{const dp=h.dp||0,ls=dp>=h.tot,pay=ls?"LUNAS":dp>0?"DP · sisa "+rb(h.tot-dp):"BELUM BAYAR";
   const rt=h.ret?`<span class="bdg ok">SUDAH KEMBALI ${new Date(h.ret).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</span>`+(h.denda?` <span class="bdg late">Denda ${rb(h.denda)}</span>`:""):s.late>0?`<span class="bdg late">TERLAMBAT ${s.late} hari · denda ${rb(s.den)}</span>`:s.today?`<span class="bdg dp">KEMBALI HARI INI</span>`:s.txt?`<span class="bdg no">Kembali ${s.txt}</span>`:"";
   const idb=h.ident?(h.st&&h.st.ids?`<span class="bdg dp">ID difoto · ${esc(h.ident)}</span>`:`<span class="bdg no">ID ditahan · ${esc(h.ident)}</span>`):"";
-  return `<div class="card${s.late>0&&!h.ret?" lt":""}"><div class="ln"><b>${h.nama}</b><span>${rb(h.tot)}</span></div><div style="color:var(--mut)">${h.no} · ${h.m} · ${new Date(h.wkt).toLocaleDateString("id-ID")}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${rt}<span class="bdg ${ls?"ok":dp>0?"dp":"no"}">${pay}</span>${idb}${h.thx?`<span class="bdg no">Terima kasih terkirim</span>`:""}</div>`+
-  (h.ret?"":ckHtml(h,i,s))+
+  return `<div class="card${s.late>0&&!h.ret?" lt":""}"><div class="ln"><b>${h.nama}</b><span>${rb(h.tot)}</span></div><div style="color:var(--mut)">${h.no} · ${h.m} · ${new Date(h.wkt).toLocaleDateString("id-ID")}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${rt}<span class="bdg ${ls?"ok":dp>0?"dp":"no"}">${pay}</span>${h.ext&&h.ext.length?`<span class="bdg dp">Diperpanjang +${h.ext.reduce((a,x)=>a+x.n,0)} hari</span>`:""}${idb}${h.thx?`<span class="bdg no">Terima kasih terkirim</span>`:""}</div>`+
+  (h.ret?"":ckHtml(h,i,s)+(h.grp&&h.grp.length?`<div class="rowb"><button class="btn o" data-a="ext" data-i="${i}">Perpanjang sewa (+1 hari)</button></div>`:""))+
   `<div class="rowb">${ls?"":`<button class="btn g" data-a="lunas" data-i="${i}">Tandai lunas</button>`}${ls?`<button class="btn g" data-a="bukti" data-i="${i}">Bukti lunas</button>`:""}${h.ret&&!h.thx?`<button class="btn g" data-a="thx" data-i="${i}">Kirim terima kasih</button>`:""}${h.wa&&!h.ret?`<button class="btn g" data-a="ingat" data-i="${i}">${s.late>0?"Kabari denda via WA":"Ingatkan via WA"}</button>`:""}</div>`+
   `<div class="rowb">${h.wa?`<button class="btn o" data-a="wa" data-i="${i}">Kirim invoice WA</button>`:""}<button class="btn o" data-a="salin" data-i="${i}">Salin invoice</button></div><div class="rowb"><button class="btn o" data-a="fb" data-i="${i}">${h.fb?`Foto barang (${h.fb})`:"+ Foto barang"}</button></div><div class="rowb">${h.foto?`<button class="btn o" data-a="foto" data-i="${i}">Foto ID</button>`:""}${h.st?`<button class="btn o" data-a="edit" data-i="${i}">Edit</button>`:""}<button class="btn x" data-a="hapus" data-i="${i}">${delArm===String(i)?"Yakin hapus? Tekan lagi":"Hapus"}</button></div></div>`}).join(""):`<div class="empty">${hf=="act"?"Tidak ada barang yang sedang disewa":"Belum ada transaksi selesai"}</div>`)}
 $("#hist").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
@@ -477,6 +505,7 @@ $("#hist").addEventListener("click",async e=>{const b=e.target.closest("button")
  if(a=="hapus"){const ix=b.dataset.i;pinGate(()=>{if(delArm===ix){if(hist[+ix].foto)fdel(hist[+ix].no).catch(()=>{});fdel("brg:"+hist[+ix].no).catch(()=>{});hist.splice(+ix,1);sv("mg_hist",hist);delArm=null;drawHist()}else{delArm=ix;drawHist();setTimeout(()=>{if(delArm===ix){delArm=null;drawHist()}},4000)}});return}
  if(a=="bukti"){showBukti(h);return}
  if(a=="fb"){openFb(h);return}
+ if(a=="ext"){openEx(h);return}
  if(a=="thx"){askThx(h);return}
  if(a=="foto"){pinGate(()=>showFoto(h));return}
  if(a=="ck"){const nn=h.grp[+b.dataset.g].nm[+b.dataset.k];h.rts=h.rts||{};if(h.rts[nn])delete h.rts[nn];else h.rts[nn]=Date.now();chkDone(h);sv("mg_hist",hist);drawHist();if(h.ret&&!h.thx)askThx(h);return}
